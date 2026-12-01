@@ -145,3 +145,39 @@ textarea { display: block; width: 100%; resize: vertical; border: 1px solid var(
 .scale-controls label { display: flex; align-items: center; gap: 7px; font-size: 13px; flex-wrap: wrap; }
 .scale-controls select { min-width: 60px; color: var(--ink); }
 @media (max-width: 600px) { .plan-grid { grid-template-columns: 1fr; } }
+
+/* Type, navigation and rules shared by the research collection. */
+:root {
+  --book-ink: #193d32;
+  --book-copper: #8e4b2b;
+  --book-paper: #f7f4eb;
+  --book-card: #fffdf7;
+  --book-line: #c9c7b7;
+  --book-serif: "Baskervville", "Baskerville Old Face", Georgia, "Songti SC", SimSun, serif;
+  background: var(--book-paper);
+  color: var(--book-ink);
+}
+.index-links {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--book-line);
+  color: #546259;
+  font: 500 0.79rem/1.5 "DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+.index-links a { color: inherit; text-decoration: none; }
+.index-links a:hover { color: var(--book-copper); text-decoration: underline; text-underline-offset: 4px; }
+.index-links a:focus-visible { outline: 2px solid var(--book-copper); outline-offset: 4px; }
+.index-links a:last-child { text-align: right; }
+::selection { background: #d6dfcf; color: #15382d; }
+
+:root { --ink: var(--book-ink); --line: var(--book-line); --cream: var(--book-card); --clay: var(--book-copper); }
+.mast { border-bottom: 2px solid #a7724c; }
+.mast .wordmark { font: 400 1.4rem/1.15 var(--book-serif); letter-spacing: -.02em; }
+main { padding-top: 0; }
+.intro { margin-top: clamp(24px, 4vw, 44px); }
+.intro h1 { font-family: var(--book-serif); letter-spacing: -.053em; }
+.lab, .table-card, .plans, .results { border-radius: 3px; }
+.plans { border-top: 3px solid var(--book-ink); }

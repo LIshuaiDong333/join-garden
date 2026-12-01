@@ -2,7 +2,7 @@
 
 Run a nested-loop join and a hash join on the same two relations. Compare their work, change the key distribution, and trace each output pair back to its plant and bed records.
 
-[Open the live demo](https://lishuaidong333.github.io/join-garden/)
+[Open the live demo](https://lishuaidong333.github.io/join-garden/) · [Project index](https://github.com/LIshuaiDong333)
 
 ![Join Garden comparing 1,024 pair checks with 32 hash probes on 32 plants and 32 beds sharing a hot key](preview.png)
 
