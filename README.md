@@ -24,6 +24,12 @@ Choose **Nursery at scale**, set **Rows per table** to 32, and switch the key di
 
 Sixteen plants and sixteen beds now share one key. They produce 256 pairs, and the sixteen remaining unique keys contribute one pair each. The hash plan still has to emit every match. Increase the size to 40 to get 420 matches on the same distribution.
 
+### Withdraw one source row
+
+Choose **The allotment** and **Full**, then omit bed B1 (Kitchen bed). Its two matching pairs disappear. The newly unmatched Basil and Thyme each gain a NULL-padded result. Output size stays at five even though four source-pair identities change. Switch to **Inner** to see both matches disappear without padding. [Try row withdrawal](https://lishuaidong333.github.io/join-garden/#row-withdrawal)
+
+This project extension reruns the current join while temporarily withholding a single input. The comparison tracks original row indices on both sides, so two rows with the same label and key remain distinguishable. It reports the retained count and every lost and gained pair. The editor and the main result keep their original tables.
+
 ### How the counters work
 
 The nested-loop plan evaluates the predicate once per candidate pair. The hash plan scans beds to build an in-memory map, adds one entry per non-NULL bed and looks up one bucket per non-NULL plant. Bucket entries preserve the original right-row indices, including duplicates. Both plans count emitted matches before outer padding, then compare the full ordered sequence of source pairs. Counts measure logical operations. Per-operation costs, memory pressure, spills, and hardware timing are outside this model.

@@ -90,7 +90,30 @@
     return rows;
   }
 
-  const api = {join, parseRows, comparePlans, nursery};
+  function withdrawRow(left, right, type, side, index) {
+    if (side !== "left" && side !== "right") throw new RangeError("Choose a source table.");
+    const table = side === "left" ? left : right;
+    if (!Number.isInteger(index) || index < 0 || index >= table.length) {
+      throw new RangeError("Choose an existing source row.");
+    }
+    const before = execute(left, right, type, "hash").rows;
+    const shorter = table.filter((_, position) => position !== index);
+    const after = execute(side === "left" ? shorter : left, side === "right" ? shorter : right, type, "hash").rows;
+    // Translate the compacted indices back into the original table's identity space.
+    for (const pair of after) {
+      if (pair[side] !== null && pair[side] >= index) pair[side]++;
+    }
+    const identity = pair => JSON.stringify([pair.left, pair.right]);
+    const beforeKeys = new Set(before.map(identity));
+    const afterKeys = new Set(after.map(identity));
+    return {
+      before: before.length, after: after.length,
+      lost: before.filter(pair => !afterKeys.has(identity(pair))),
+      gained: after.filter(pair => !beforeKeys.has(identity(pair)))
+    };
+  }
+
+  const api = {join, parseRows, comparePlans, nursery, withdrawRow};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.JoinGarden = api;
 })();

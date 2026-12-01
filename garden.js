@@ -141,8 +141,44 @@ function render() {
   if (!joined.length) body.append(emptyRow("No rows satisfy this join."));
   active = -1;
   trace(joined.length ? 0 : -1);
+  configureWithdrawal();
 }
 
+function configureWithdrawal() {
+  const picker = get("omit-row"), previous = picker.value;
+  picker.replaceChildren();
+  for (const [side, rows, prefix] of [["left", data.plants, "P"], ["right", data.beds, "B"]]) {
+    rows.forEach(([label], i) => picker.add(new Option(prefix + (i + 1) + " · " + label, side + ":" + i)));
+  }
+  picker.disabled = !picker.length;
+  const valid = Array.from(picker.options).some(option => option.value === previous);
+  if (valid) picker.value = previous;
+  else if (data.beds.length) picker.value = "right:0";
+  renderWithdrawal();
+}
+
+function renderWithdrawal() {
+  const picker = get("omit-row");
+  const lost = get("omit-lost"), gained = get("omit-gained");
+  if (!picker.length) {
+    get("omit-summary").textContent = "Both source tables are empty.";
+    lost.textContent = gained.textContent = "None";
+    return;
+  }
+  const [side, raw] = picker.value.split(":");
+  const result = JoinGarden.withdrawRow(data.plants, data.beds, mode, side, Number(raw));
+  function pairs(rows) {
+    return rows.map(pair => (pair.left === null ? "NULL" : "P" + (pair.left + 1)) + " × " +
+      (pair.right === null ? "NULL" : "B" + (pair.right + 1))).join(" · ") || "None";
+  }
+  lost.textContent = pairs(result.lost);
+  gained.textContent = pairs(result.gained);
+  get("omit-summary").textContent = result.before + " → " + rowCount(result.after) + " · " +
+    result.lost.length + " lost · " + result.gained.length + " gained · " +
+    (result.before - result.lost.length) + " retained.";
+}
+
+get("omit-row").addEventListener("change", renderWithdrawal);
 get("results").addEventListener("click", event => {
   const row = event.target.closest("tr[data-index]");
   if (row) trace(Number(row.dataset.index));

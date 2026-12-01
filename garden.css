@@ -181,3 +181,6 @@ main { padding-top: 0; }
 .intro h1 { font-family: var(--book-serif); letter-spacing: -.053em; }
 .lab, .table-card, .plans, .results { border-radius: 3px; }
 .plans { border-top: 3px solid var(--book-ink); }
+
+#row-withdrawal select { max-width:100%; }
+#row-withdrawal .plan-grid p { overflow-wrap:anywhere; }

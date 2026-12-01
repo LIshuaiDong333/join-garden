@@ -54,6 +54,14 @@
           <div><dt>Matching pairs</dt><dd id="hash-matches"></dd></div></dl></section>
       </div>
     </section>
+    <section class="plans" id="row-withdrawal" aria-labelledby="withdrawal-title">
+      <div class="plan-heading"><h2 id="withdrawal-title">Withdraw one source row</h2></div>
+      <p>Temporarily omit a plant or bed and rerun the selected join. Pairs keep their original row IDs across both runs.</p>
+      <label>Row to omit <select id="omit-row"></select></label>
+      <p id="omit-summary" role="status"></p>
+      <div class="plan-grid"><section><h3>Pairs lost</h3><p id="omit-lost"></p></section>
+        <section><h3>Pairs gained</h3><p id="omit-gained"></p></section></div>
+    </section>
     <div class="sources">
       <section class="table-card plant" aria-labelledby="plants-title"><div class="table-top"><h2 id="plants-title"><i class="table-dot"></i>plants</h2><span id="plants-size"></span></div>
         <div class="scroll"><table><thead><tr><th>Row</th><th>plant</th><th>bed_id</th></tr></thead><tbody id="plants"></tbody></table></div>
