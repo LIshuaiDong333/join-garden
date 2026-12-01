@@ -4,29 +4,74 @@
 
   const types = ["inner", "left", "right", "full"];
 
-  function join(left, right, type) {
+  function execute(left, right, type, plan) {
     if (!types.includes(type)) throw new RangeError("Unknown join type.");
-    const output = [];
+    const counts = {pairChecks: 0, buildEntries: 0, probes: 0, buckets: 0, matches: 0};
+    const byKey = new Map();
+    if (plan === "hash") {
+      right.forEach(([, key], index) => {
+        if (key === null) return;
+        let bucket = byKey.get(key);
+        if (!bucket) {
+          bucket = [];
+          byKey.set(key, bucket);
+        }
+        bucket.push(index);
+        counts.buildEntries++;
+      });
+      counts.buckets = byKey.size;
+    }
+
+    const rows = [];
     const matchedRight = new Set();
     left.forEach(([, key], leftIndex) => {
-      let matched = false;
-      right.forEach(([, otherKey], rightIndex) => {
-        if (key !== null && key === otherKey) {
-          matched = true;
-          matchedRight.add(rightIndex);
-          output.push({left: leftIndex, right: rightIndex});
-        }
-      });
-      if (!matched && (type === "left" || type === "full")) {
-        output.push({left: leftIndex, right: null});
+      const before = rows.length;
+      function emit(rightIndex) {
+        matchedRight.add(rightIndex);
+        counts.matches++;
+        rows.push({left: leftIndex, right: rightIndex});
+      }
+      if (plan === "nested") {
+        right.forEach(([, candidate], rightIndex) => {
+          counts.pairChecks++;
+          if (key !== null && key === candidate) emit(rightIndex);
+        });
+      } else if (key !== null) {
+        counts.probes++;
+        const bucket = byKey.get(key);
+        if (bucket) bucket.forEach(emit);
+      }
+      if (rows.length === before && (type === "left" || type === "full")) {
+        rows.push({left: leftIndex, right: null});
       }
     });
     if (type === "right" || type === "full") {
       right.forEach((_, rightIndex) => {
-        if (!matchedRight.has(rightIndex)) output.push({left: null, right: rightIndex});
+        if (!matchedRight.has(rightIndex)) rows.push({left: null, right: rightIndex});
       });
     }
-    return output;
+    return {rows, counts};
+  }
+
+  function join(left, right, type) {
+    return execute(left, right, type, "nested").rows;
+  }
+
+  function comparePlans(left, right, type) {
+    const nested = execute(left, right, type, "nested");
+    const hash = execute(left, right, type, "hash");
+    const equivalent = nested.rows.length === hash.rows.length &&
+      nested.rows.every((row, i) => row.left === hash.rows[i].left && row.right === hash.rows[i].right);
+    return {nested, hash, equivalent};
+  }
+
+  function nursery(size, skewed) {
+    if (!Number.isInteger(size) || size < 4 || size > 40) throw new RangeError("Choose 4 to 40 rows per table.");
+    const key = i => skewed && i < Math.floor(size / 2) ? "Shared" : "N" + (i + 1);
+    return {
+      plants: Array.from({length: size}, (_, i) => ["Plant " + (i + 1), key(i)]),
+      beds: Array.from({length: size}, (_, i) => ["Bed " + (i + 1), key(size - 1 - i)])
+    };
   }
 
   function parseRows(text, table) {
@@ -45,7 +90,7 @@
     return rows;
   }
 
-  const api = {join, parseRows};
+  const api = {join, parseRows, comparePlans, nursery};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.JoinGarden = api;
 })();

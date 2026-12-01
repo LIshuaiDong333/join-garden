@@ -24,6 +24,7 @@
           <option value="duplicates">Duplicate keys</option>
           <option value="nulls">Missing keys</option>
           <option value="empty">Empty beds table</option>
+          <option value="nursery">Nursery at scale</option>
         </select>
       </label>
     </section>
@@ -35,6 +36,22 @@
         <label><input type="radio" name="join" value="full"><span><i class="venn full" aria-hidden="true"></i>Full</span></label>
       </fieldset>
       <div class="query"><code><strong>SELECT</strong> p.plant, b.bed<br><strong>FROM</strong> plants p <strong id="sql-type">INNER JOIN</strong> beds b<br><strong>ON</strong> p.bed_id = b.bed_id</code></div>
+    </section>
+    <section class="plans" aria-labelledby="plan-title">
+      <div class="plan-heading"><h2 id="plan-title">Physical execution plans</h2><span id="agreement" role="status"></span></div>
+      <div class="scale-controls" id="scale-controls" hidden>
+        <label>Rows per table <select id="scale"><option>4</option><option>8</option><option>16</option><option selected>32</option><option>40</option></select></label>
+        <label>Key distribution <select id="skew"><option value="unique">Unique keys</option><option value="hot">One shared hot key</option></select></label>
+      </div>
+      <div class="plan-grid">
+        <section><h3>Nested loop</h3><p>Visit each plant–bed pair and evaluate the key predicate.</p><dl>
+          <div><dt>Pair checks</dt><dd id="pair-checks"></dd></div>
+          <div><dt>Matching pairs</dt><dd id="nested-matches"></dd></div></dl></section>
+        <section><h3>Hash join</h3><p>Index beds by key, then probe once per plant with a known key.</p><dl>
+          <div><dt>Build entries</dt><dd id="build-entries"></dd></div>
+          <div><dt>Key probes</dt><dd id="probes"></dd></div>
+          <div><dt>Matching pairs</dt><dd id="hash-matches"></dd></div></dl></section>
+      </div>
     </section>
     <div class="sources">
       <section class="table-card plant" aria-labelledby="plants-title"><div class="table-top"><h2 id="plants-title"><i class="table-dot"></i>plants</h2><span id="plants-size"></span></div>

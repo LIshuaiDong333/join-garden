@@ -111,7 +111,15 @@ function trace(index) {
 function render() {
   source("plants", "P");
   source("beds", "B");
-  joined = JoinGarden.join(data.plants, data.beds, mode);
+  const plan = JoinGarden.comparePlans(data.plants, data.beds, mode);
+  joined = plan.nested.rows;
+  get("pair-checks").textContent = plan.nested.counts.pairChecks;
+  get("nested-matches").textContent = plan.nested.counts.matches;
+  get("build-entries").textContent = plan.hash.counts.buildEntries;
+  get("probes").textContent = plan.hash.counts.probes;
+  get("hash-matches").textContent = plan.hash.counts.matches;
+  get("agreement").textContent = plan.equivalent ? rowCount(joined.length) + " · source pairs agree" : "Source pairs differ";
+  get("scale-controls").hidden = get("dataset").value !== "nursery";
   get("explanation").textContent = hints[mode];
   get("sql-type").textContent = mode.toUpperCase() + " JOIN";
   get("count").textContent = rowCount(joined.length);
@@ -143,10 +151,14 @@ get("modes").addEventListener("change", event => {
   mode = event.target.value;
   render();
 });
-get("dataset").addEventListener("change", event => {
-  data = examples[event.target.value];
+function chooseDataset() {
+  const choice = get("dataset").value;
+  data = choice === "nursery"
+    ? JoinGarden.nursery(Number(get("scale").value), get("skew").value === "hot")
+    : examples[choice];
   render();
-});
+}
+for (const control of ["dataset", "scale", "skew"]) get(control).addEventListener("change", chooseDataset);
 
 function formatted(rows) {
   return "[\n" + rows.map(row => "  " + JSON.stringify(row)).join(",\n") + "\n]";
