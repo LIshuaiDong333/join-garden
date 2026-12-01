@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ee">
+  <meta name="description" content="A small visual SQL join playground. Match plants to garden beds and trace each output row back to its source.">
+  <title>Join Garden · SQL join playground</title>
+  <link rel="stylesheet" href="./garden.css">
+  <script defer src="./join.js"></script>
+  <script defer src="./garden.js"></script>
+</head>
+<body>
+  <header class="mast"><a class="wordmark" href="./index.html"><i class="sprout" aria-hidden="true"></i>Join Garden</a>
+    <button id="edit" class="quiet">Edit tables <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h1>SQL join playground<span>.</span></h1>
+      <p>Match plants to beds by <code>bed_id</code>. Select a result to follow its roots.</p></div>
+      <label class="example" for="dataset">Example
+        <select id="dataset">
+          <option value="allotment">The allotment</option>
+          <option value="duplicates">Duplicate keys</option>
+          <option value="nulls">Missing keys</option>
+          <option value="empty">Empty beds table</option>
+        </select>
+      </label>
+    </section>
+    <section class="lab" aria-label="Join controls">
+      <fieldset id="modes"><legend>Join type</legend>
+        <label><input type="radio" name="join" value="inner" checked><span><i class="venn inner" aria-hidden="true"></i>Inner</span></label>
+        <label><input type="radio" name="join" value="left"><span><i class="venn left" aria-hidden="true"></i>Left</span></label>
+        <label><input type="radio" name="join" value="right"><span><i class="venn right" aria-hidden="true"></i>Right</span></label>
+        <label><input type="radio" name="join" value="full"><span><i class="venn full" aria-hidden="true"></i>Full</span></label>
+      </fieldset>
+      <div class="query"><code><strong>SELECT</strong> p.plant, b.bed<br><strong>FROM</strong> plants p <strong id="sql-type">INNER JOIN</strong> beds b<br><strong>ON</strong> p.bed_id = b.bed_id</code></div>
+    </section>
+    <div class="sources">
+      <section class="table-card plant" aria-labelledby="plants-title"><div class="table-top"><h2 id="plants-title"><i class="table-dot"></i>plants</h2><span id="plants-size"></span></div>
+        <div class="scroll"><table><thead><tr><th>Row</th><th>plant</th><th>bed_id</th></tr></thead><tbody id="plants"></tbody></table></div>
+      </section>
+      <section class="table-card bed" aria-labelledby="beds-title"><div class="table-top"><h2 id="beds-title"><i class="table-dot"></i>beds</h2><span id="beds-size"></span></div>
+        <div class="scroll"><table><thead><tr><th>Row</th><th>bed</th><th>bed_id</th></tr></thead><tbody id="beds"></tbody></table></div>
+      </section>
+    </div>
+    <section class="results" aria-labelledby="res-title"><div class="res-head"><div><h2 id="res-title">Join result</h2><p id="explanation"></p></div><output id="count"></output></div>
+      <div class="result-grid"><div class="result-table scroll"><table><thead><tr><th>Trace row</th><th>plant</th><th>bed</th></tr></thead><tbody id="results"></tbody></table></div>
+      <aside class="trace" aria-labelledby="trace-title"><h3 id="trace-title">Row provenance</h3><div id="trail" aria-hidden="true"></div><p id="trace-text" aria-live="polite"></p></aside></div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="edit-form"><h2 id="edit-title">Edit source tables</h2><p>Enter up to 40 rows per table as JSON pairs. Each pair holds a name and a bed ID. Use <code>null</code> for a missing key.</p>
+      <label for="left-data">plants</label><textarea id="left-data" rows="6" spellcheck="false"></textarea>
+      <label for="right-data">beds</label><textarea id="right-data" rows="6" spellcheck="false"></textarea>
+      <p id="error" role="alert"></p><div class="actions"><button type="button" class="quiet" id="cancel">Cancel</button><button type="submit" class="apply">Apply tables</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
